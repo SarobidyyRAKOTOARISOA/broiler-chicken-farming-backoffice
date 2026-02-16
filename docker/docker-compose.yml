@@ -1,0 +1,32 @@
+# version: '3.8'
+
+services:
+
+  db:
+    container_name: broiler-chicken-db
+    image: postgres:15
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:${POSTGRES_PORT_DOCKER}/${POSTGRES_DB}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT_LOCAL}:${POSTGRES_PORT_DOCKER}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    container_name: broiler-chicken-backoffice 
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../target/chicken-1.0.0.jar:/app/broiler-chicken.jar:ro
+
+
+volumes:
+  postgres_data:
