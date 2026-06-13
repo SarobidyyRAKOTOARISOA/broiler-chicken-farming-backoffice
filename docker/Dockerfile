@@ -1,10 +1,18 @@
+# COPY target/*.jar broiler-chicken.jar
 
-FROM eclipse-temurin:17-jdk-alpine
+FROM tomcat:10.1
 
-WORKDIR /app
+# Supprime les apps par défaut
+RUN rm -rf /usr/local/tomcat/webapps/*
 
-# Modifier le nom du jar builder par broiler-chicken.jar, puis copier
-COPY target/*.jar broiler-chicken.jar
+ARG WEB_NAME
+ARG WEB_CONTAINER_PORT
 
-EXPOSE 8080
-ENTRYPOINT ["java","-jar","broiler-chicken.jar"]
+# Copie ton WAR dans Tomcat
+COPY target/chick.mg-0.0.1-SNAPSHOT.war \
+    /usr/local/tomcat/webapps/${WEB_NAME}.war
+
+EXPOSE ${WEB_CONTAINER_PORT}
+
+# Lancer Tomcat
+CMD ["catalina.sh", "run"]

@@ -1,13 +1,13 @@
-package mg.imka.chicken;
+package agri.chick.mg;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class BroilerChickenApplication {
+public class Application {
 
 	public static void main(String[] args) {
-		SpringApplication.run(BroilerChickenApplication.class, args);
+		SpringApplication.run(Application.class, args);
 	}
 
 }

@@ -1,10 +1,10 @@
-package mg.imka.chicken;
+package agri.chick.mg;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class BroilerChickenApplicationTests {
+class ApplicationTests {
 
 	@Test
 	void contextLoads() {

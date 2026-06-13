@@ -1,32 +1,50 @@
-# version: '3.8'
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+version: "3.9"
 
 services:
-
-  db:
-    container_name: broiler-chicken-db
-    image: postgres:15
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:${POSTGRES_PORT_DOCKER}/${POSTGRES_DB}
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports:
-      - "${POSTGRES_PORT_LOCAL}:${POSTGRES_PORT_DOCKER}"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
-  app:
-    container_name: broiler-chicken-backoffice 
-    build:
+  tomcat:
+    build: 
       context: ..
       dockerfile: docker/Dockerfile
-    depends_on:
-      - db
+      args:
+        - WEB_NAME=${WEB_NAME}
+        - WEB_CONTAINER_PORT=${WEB_CONTAINER_PORT}
+    env_file: ../.env
+    container_name: ${WEB_NAME}
     ports:
-      - "8080:8080"
+      - "${WEB_HOST_PORT}:${WEB_CONTAINER_PORT}"
     volumes:
-      - ../target/chicken-1.0.0.jar:/app/broiler-chicken.jar:ro
+      - ../target/chick.mg-0.0.1-SNAPSHOT.war:/usr/local/tomcat/webapps/${WEB_NAME}.war
+    depends_on:
+      - postgres
+    # restart: no
 
+  postgres:
+    image: postgres:15
+    env_file: ../.env
+    container_name: ${DATABASE_HOST}
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USERNAME}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+    ports:
+      - "${DATABASE_HOST_PORT}:${DATABASE_CONTAINER_PORT}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # restart: no
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ngrok
+    # restart: unless-stopped
+    restart: no
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+    command: http tomcat:${WEB_CONTAINER_PORT}
+    depends_on:
+      - tomcat
+    ports:
+      - "4040:4040"
 
 volumes:
-  postgres_data:
+  pgdata:
